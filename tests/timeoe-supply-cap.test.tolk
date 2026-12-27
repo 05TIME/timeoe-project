@@ -21,6 +21,15 @@ get fun `test TIMEOE mint above cap is rejected without changing supply`() {
     expect(minter.getTotalSupply()).toEqual(TIMEOE_MAX_SUPPLY - 1);
 }
 
+
+get fun `test TIMEOE non-admin cannot mint`() {
+    val (minter, _, outsider) = setupTest();
+    val recipient = testing.treasury("unauthorized-mint-recipient");
+    val result = minter.sendMint(outsider.address, recipient.address, 1, grams("0.05"), grams("0.3"));
+    expect(result).toHaveFailedTx<MintNewJettons>({ from: outsider.address, to: minter.address, exitCode: ERROR_NOT_OWNER });
+    expect(minter.getTotalSupply()).toEqual(0);
+}
+
 get fun `test TIMEOE dropping admin permanently closes minting`() {
     val (minter, admin, _) = setupTest();
     val dropResult = minter.sendDropAdmin(admin.address);
