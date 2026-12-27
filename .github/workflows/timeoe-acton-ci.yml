@@ -1,0 +1,41 @@
+name: TIMEOE Acton CI
+
+on:
+  push:
+    branches:
+      - main
+      - feat/timeoe-capped-jetton-source
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - name: Setup Acton
+        uses: ton-blockchain/setup-acton@2d38fd579e1bf8753a3e0cff9ad695612b98a676
+
+      - name: Record toolchain
+        run: acton --version
+
+      - name: Build contracts
+        run: acton build
+
+      - name: Check formatting
+        run: acton fmt --check
+
+      - name: Lint contracts
+        run: acton check --output-format github
+
+      - name: Run tests
+        run: acton test
