@@ -1,0 +1,33 @@
+[package]
+name = "timeoe-jetton"
+description = "TIMEOE fixed-supply TON Jetton"
+version = "0.1.0"
+license = "MIT"
+
+[toolchain]
+acton = "1.2.0"
+
+[contracts.JettonMinter]
+src = "contracts/JettonMinter.tolk"
+
+[[contracts.JettonMinter.depends]]
+name = "JettonWallet"
+kind = "embed_code"
+function = "jettonWalletCompiledCode"
+
+[contracts.JettonWallet]
+src = "contracts/JettonWallet.tolk"
+depends = []
+
+[scripts]
+update-wrappers = """
+acton wrapper JettonMinter -o wrappers/JettonMinter.gen.tolk &&
+acton wrapper JettonWallet -o wrappers/JettonWallet.gen.tolk
+"""
+test-jetton = "acton test tests"
+
+[import-mappings]
+acton = ".acton"
+gen = "gen"
+tests = "tests"
+wrappers = "wrappers"
