@@ -56,4 +56,3 @@ get fun `test TIMEOE burn reduces wallet balance and total supply equally`() {
     expect(wallet.getJettonBalance()).toEqual(grams("7"));
     expect(minter.getTotalSupply()).toEqual(supplyBefore - grams("3"));
 }
-
