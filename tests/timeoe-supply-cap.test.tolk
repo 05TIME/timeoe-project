@@ -1,7 +1,11 @@
 import "@acton/emulation/testing"
+import "@acton/emulation/network"
 import "@acton/testing/expect"
 import "test-utils"
 import "../contracts/errors"
+import "../contracts/messages"
+import "../wrappers/JettonMinter.gen"
+import "../wrappers/utils"
 
 const TIMEOE_MAX_SUPPLY = 1_000_000_000_000_000_000
 
