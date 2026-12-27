@@ -1,5 +1,5 @@
-import "@acton/emulation/testing"
 import "@acton/emulation/network"
+import "@acton/emulation/testing"
 import "@acton/testing/expect"
 import "test-utils"
 import "../contracts/errors"
