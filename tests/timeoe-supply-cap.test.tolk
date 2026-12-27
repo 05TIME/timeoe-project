@@ -23,7 +23,6 @@ get fun `test TIMEOE mint above cap is rejected without changing supply`() {
     expect(minter.getTotalSupply()).toEqual(TIMEOE_MAX_SUPPLY - 1);
 }
 
-
 get fun `test TIMEOE non-admin cannot mint`() {
     val (minter, _, outsider) = setupTest();
     val recipient = testing.treasury("unauthorized-mint-recipient");
