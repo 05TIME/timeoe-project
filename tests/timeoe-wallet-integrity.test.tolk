@@ -56,3 +56,27 @@ get fun `test TIMEOE burn reduces wallet balance and total supply equally`() {
     expect(wallet.getJettonBalance()).toEqual(grams("7"));
     expect(minter.getTotalSupply()).toEqual(supplyBefore - grams("3"));
 }
+
+get fun `test TIMEOE metadata cannot be changed after initialization`() {
+    val (minter, admin, _) = setupTest();
+    val original = minter.getContent();
+    val attempted = buildTestMetadata("ipfs://attacker/metadata.json");
+    val result = minter.sendChangeMetadata(admin.address, attempted);
+    expect(result).toHaveFailedTx<ChangeMinterMetadata>({
+        from: admin.address,
+        to: minter.address,
+    });
+    expect(minter.getContent().hash()).toEqual(original.hash());
+}
+
+get fun `test TIMEOE privileged code upgrade message is rejected`() {
+    val (minter, admin, _) = setupTest();
+    val supplyBefore = minter.getTotalSupply();
+    val result = minter.sendUpgrade(admin.address, beginCell().endCell(), beginCell().endCell());
+    expect(result).toHaveFailedTx<UpgradeMinterCode>({
+        from: admin.address,
+        to: minter.address,
+    });
+    expect(minter.getTotalSupply()).toEqual(supplyBefore);
+    expect(minter.getAdminAddress()).toEqual(admin.address);
+}
