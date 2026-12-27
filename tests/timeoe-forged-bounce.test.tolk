@@ -11,14 +11,18 @@ import "../wrappers/utils"
 fun forgedBounceBody(amount: coins): cell {
     return beginCell()
         .storeUint(0xffffffff, 32)
-        .store(InternalTransferStep {
-            queryId: 0,
-            jettonAmount: amount,
-            transferInitiator: null,
-            sendExcessesTo: null,
-            forwardTonAmount: 0,
-            forwardPayload: makeTinyForwardPayload(),
-        }.toCell().beginParse())
+        .store(
+            InternalTransferStep {
+                queryId: 0,
+                jettonAmount: amount,
+                transferInitiator: null,
+                sendExcessesTo: null,
+                forwardTonAmount: 0,
+                forwardPayload: makeTinyForwardPayload(),
+            }
+            .toCell()
+            .beginParse(),
+        )
         .endCell();
 }
 
