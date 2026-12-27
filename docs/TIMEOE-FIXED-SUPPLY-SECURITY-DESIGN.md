@@ -39,6 +39,32 @@ For the TIMEŒ fixed-supply design:
 
 A zero-address admin transfer is not a substitute for a hard cap. It may also disable other admin functions and must not be used as a shortcut without reviewing the exact template semantics.
 
+## 2A. Pinned upstream v2.1 review findings (2026-12-27)
+
+Reviewed upstream repository: https://github.com/ton-blockchain/acton-contracts
+Pinned upstream tree commit: `d721c3179696b453a9490fcfd2f30770f8c234b4`
+Reviewed minter source: `jetton-v2.1/contracts/JettonMinter.tolk` (blob `6cc1ca9b9668526afc52a60666c2b86fe350fbc7`)
+Reviewed governance tests: `jetton-v2.1/tests/admin-and-governance.test.tolk` (blob `4a2ceb2f6f7d898f0ddc7c60a58faa5eab0842e4`)
+
+The upstream v2.1 implementation is a useful TEP-74/TEP-89 starting point, but it is **not suitable for TIMEŒ unchanged**:
+
+1. **Uncapped mint path:** `MintNewJettons` authenticates the admin, then increments `storage.totalSupply` by the requested amount. There is no fixed maximum-supply check in this handler.
+2. **Critical code/data upgrade path:** `UpgradeMinterCode` lets the admin call `contract.setCodePostponed(msg.newCode)` and `contract.setData(msg.newData)`. The upstream governance test explicitly demonstrates an admin upgrade changing total supply and metadata. A hard cap in only the current mint handler would therefore be bypassable by a privileged upgrade that replaces code and/or rewrites state.
+3. **Admin drop is not a supply cap:** `DropMinterAdmin` sets the admin to null, but the separate upgrade route exists while admin authority remains. Renouncing admin after a verified initial mint can reduce control, but it does not replace a cap enforced on every state transition before renunciation.
+4. **Mutable metadata:** `ChangeMinterMetadata` permits admin metadata changes. TIMEŒ must either deliberately retain this authority with transparent governance or remove/irreversibly disable it before deployment.
+
+### Required TIMEŒ adaptation
+
+- Remove the `UpgradeMinterCode` message variant and handler from the production TIMEŒ minter, not merely hide its script.
+- Do not permit arbitrary replacement of contract data. Any migration path must preserve the supply invariant and be separately audited; safest initial release is no upgrade path.
+- Add a hard cap check to every mint entry point using integer base units: `amount <= MAX_SUPPLY_BASE_UNITS - totalSupply`.
+- Add a one-way mint-closed flag or equivalent irreversible state transition, while retaining the cap as an independent invariant.
+- Decide metadata mutability before launch; preferred initial release is immutable metadata after deployment, or a narrowly constrained audited update policy.
+- Add regression tests proving that no admin message, upgrade opcode, admin handover, closure path, or malformed message can increase supply above 10^18 or rewrite the cap.
+- Re-run all upstream wallet, transfer, burn, bounce, discovery and protocol tests after adaptation.
+
+**Review scope:** static source inspection of the pinned upstream files and their included tests. No compiler execution, dynamic analysis, formal verification or independent security audit has been performed. These findings are implementation blockers, not a certification of the upstream code.
+
 ## 3. Jetton standard and message safety
 
 Preserve the official Jetton master/wallet architecture and required TEP-74 behaviour, including wallet derivation, transfers, burns, notifications/forwarding behaviour, and bounce handling. Preserve TEP-64 metadata compatibility and TEP-89 discovery support if present in the selected upstream template.
