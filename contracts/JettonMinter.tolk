@@ -43,7 +43,9 @@ fun assertSenderIsAdmin(senderAddress: address, adminAddress: address?) {
     // ```
     // but in practice, the above assertion is redundant, we just bypass the nullability check:
     assert (adminAddress != null) throw ERROR_NOT_OWNER;
-    assert (senderAddress == adminAddress!) throw ERROR_NOT_OWNER;                                       // then, if admin is `null`, error code 7 will be thrown (while executing operator `==`),// it's suitable for current implementation
+    assert (
+        senderAddress == adminAddress!
+    ) throw ERROR_NOT_OWNER;                                       // then, if admin is `null`, error code 7 will be thrown (while executing operator `==`),// it's suitable for current implementation
 }
 
 fun onInternalMessage(in: InMessage) {
@@ -123,8 +125,9 @@ fun onInternalMessage(in: InMessage) {
 
             // Guard both the stored invariant and the requested mint before addition.
             assert (storage.totalSupply <= TIMEOE_MAX_SUPPLY) throw ERROR_SUPPLY_CAP_REACHED;
-            assert (internalTransferMsg.jettonAmount <= TIMEOE_MAX_SUPPLY - storage.totalSupply)
-                throw ERROR_SUPPLY_CAP_REACHED;
+            assert (
+                internalTransferMsg.jettonAmount <= TIMEOE_MAX_SUPPLY - storage.totalSupply
+            ) throw ERROR_SUPPLY_CAP_REACHED;
             storage.totalSupply += internalTransferMsg.jettonAmount;
             storage.save();
 
