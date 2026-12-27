@@ -15,7 +15,9 @@ This document defines the approved tokenomics baseline and the implementation re
 - Metadata: TEP-64-compatible metadata
 - Maximum supply: 1,000,000,000 TIMEOE
 - Mint policy: no minting beyond the fixed maximum supply; mint authority must be irreversibly disabled after the approved initial issuance.
-- Decimal precision: proposed 9; requires explicit confirmation before contract implementation.
+- Decimal precision: **9** (confirmed by project owner on 2026-12-27).
+- Base-unit conversion: 1 TIMEOE = 1,000,000,000 base units.
+- Maximum supply in base units: 1,000,000,000,000,000,000 (10^18).
 
 The official Jetton master address, metadata URI/content, and verified source/build information must be published after deployment. Token identity must be established by the master contract address, not name or symbol alone.
 
@@ -116,7 +118,7 @@ Implementation must follow the current TON documentation and maintained referenc
 
 Mainnet deployment is blocked until all of the following are complete:
 
-- Decimal precision explicitly confirmed.
+- Decimal precision confirmed at 9 decimals.
 - Allocation wallet and vesting schedules documented.
 - Contract and distribution code reviewed.
 - Testnet test suite passes.
@@ -130,7 +132,11 @@ Approved: token name/symbol, TON Jetton direction, 1-billion maximum supply, all
 
 Not authorized by this document: mainnet deployment, token minting, token transfers, claims, liquidity provisioning, exchange listing, public sale, investor acceptance, or conversion of Focus Points into TIMEOE.
 
-## 11. References
+## 11. Confirmed base-unit arithmetic
+
+At 9 decimals, the fixed maximum supply is exactly 10^18 base units. Every mint path must check `requestedMint <= MAX_SUPPLY_BASE_UNITS - totalSupply` using integer arithmetic, before updating supply. Do not use floating-point token amounts in contract logic. Tests must cover one unit below the cap, exact-cap success, and one base unit above the cap.
+
+## 12. References
 
 - TON Jettons: https://docs.ton.org/standard/tokens/jettons/overview
 - Jetton standard (TEP-74): https://github.com/ton-blockchain/TEPs/blob/master/text/0074-jettons-standard.md
