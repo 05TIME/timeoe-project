@@ -11,7 +11,7 @@ import "../wrappers/utils"
 fun forgedBounceBody(amount: coins): cell {
     return beginCell()
         .storeUint(0xffffffff, 32)
-        .store(
+        .storeSlice(
             InternalTransferStep {
                 queryId: 0,
                 jettonAmount: amount,
